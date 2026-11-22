@@ -56,7 +56,32 @@ The field for a tool are as follow
 - `schema` a list of parameters to extract from the user context. Described in detail later.
 - `request` configure an HTTP request when a tool trigger, detailed later
 - `url` API url to call on tool match, defaults to unauthenticated POST if no `request`  configuration are provided.
-- `emitter` emit an event on the broker, in the form `resource.scope`. 
+- `ui` UI content shown in the client when the tool matches, detailed later
+
+### Showing UI content (ui)
+
+A tool can show something on screen when it matches: an image, a link, a video, a
+quiz, buttons, a web page. `contentType` and `content` follow the UI content types;
+the content is shown in the session where the tool was triggered.
+
+```yaml
+- name: show-architecture
+  description: The user asks how SERMAS works or wants to see its architecture
+  ui:
+    contentType: image
+    content:
+      src: https://example.org/images/architecture.png
+      alt: The SERMAS architecture
+- name: open-documentation
+  description: The user wants to read the documentation
+  ui:
+    contentType: link
+    content:
+      url: https://sermas-eu.github.io
+      label: SERMAS documentation
+```
+
+The agent still answers as usual; add `skipResponse: true` to show the content only.
 
 ### Tools Parameters (schema)
 
