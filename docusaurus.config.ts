@@ -75,16 +75,6 @@ const config: Config = {
         },
         // {to: '/blog', label: 'Blog', position: 'left'},
         {
-          href: 'https://prod.sermas.spindoxlabs.it/api/swagger',
-          label: 'OpenAPI',
-          position: 'right',
-        },
-        {
-          href: 'https://prod.sermas.spindoxlabs.it/api/async',
-          label: 'AsyncAPI',
-          position: 'right',
-        },
-        {
           href: 'https://github.com/sermas-eu',
           label: 'GitHub',
           position: 'right',
