@@ -13,5 +13,5 @@ Locate the file `./config/api/.env` and add the following configurations
 ```ini
 STT_SERVICE=google
 # Review path based on setup
-GOOGLE_APPLICATION_CREDENTIALS=/data/google_apis.json
+GOOGLE_APPLICATION_CREDENTIALS=/config/google_apis.json
 ```

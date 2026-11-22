@@ -6,7 +6,7 @@ sidebar_position: 10
 
 The SERMAS CLI offers an interface to manage and configure the SERMAS Toolkit API
 
-**NOTE** Set up the [SERMAS Toolkit API](../getting-started/system-setup) first!
+**NOTE** Set up [SERMAS](../getting-started/system-setup.md) first!
 
 
 ## With Docker
@@ -16,7 +16,7 @@ alias sermas-cli="docker run --rm -it -v `pwd`/sermas-cli-data:/data ghcr.io/ser
 ```
 
 ## With node.js
-In case you have nodejs, from npm 
+With Node.js 24 or later, from npm:
 
 ```sh
 sudo npm install -g @sermas/cli

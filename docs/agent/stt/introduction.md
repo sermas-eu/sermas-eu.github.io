@@ -4,32 +4,20 @@ sidebar_position: 0.00002
 
 # Introduction
 
-This section introduce the STT providers to convert user speech to text.
+Speech-to-text turns what the user says into text. `STT_SERVICE` in the API's
+configuration picks the provider:
 
-See also [the default configuration](https://github.com/sermas-eu/sermas-api/blob/main/libs/sermas/sermas.defaults.ts) that can be overridden with environment variables.
+- [whisper](./whisper.md) (the default): a Whisper web service you run, local and free
+- [google](./google.md)
+- [azure](./azure.md)
 
-If you followed the getting started guide, ensure you have the latest images with `docker compose pull`
+Each provider needs its own setup, on its page. Every option is in
+[API variables](../../deployment/api.md).
 
-## Providers 
+Clips that are too short or too quiet (`STT_MIN_DURATION_MS`, `STT_MIN_RMS_DBFS`) are
+dropped before STT. When the provider returns no text, or the speaker check rejects the
+voice, the turn is dropped too and the kiosk shows "Sorry, I didn't catch that". After
+several dropped turns in a row (`DIALOGUE_NOISY_THRESHOLD`) the avatar suggests typing
+instead.
 
-The Toolkit supports different STT providers.
-
-The list of supported providers follows
-
-- [google](./google)
-- [openai](./openai)
-- [azure](./azure)
-
-Those can be configured in the API `.env` and the used in an application configuration.
-
-The `STT_SERVICE` env variable controls the default STT provider to use.
-
-The base configuration uses `openai` thus just the openai api key is required.
-
-## Updating the application
-
-Reimport the app from the CLI `sermas-cli app save /apps/myapp`
-
-Reloading the page at [http://localhost:8080](http://localhost:8080) you can start using the configured model.
-
-
+Restart the API after changing the provider.

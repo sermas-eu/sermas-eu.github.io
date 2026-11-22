@@ -2,25 +2,33 @@
 sidebar_position: 0.00022
 ---
 
-# OpenAI TTS
+# OpenAI-compatible TTS
 
-OpenAI offers chat completions and embeddings suport. Additionaly it covers STT/TTS and real time interaction API.
+`TTS_SERVICE=openai` sends speech requests to any server that implements OpenAI's
+`/v1/audio/speech`: OpenAI itself, or a local one such as
+[Kokoro](https://github.com/remsky/Kokoro-FastAPI).
 
-To obtain an OpenAI apikey see [the OpenAI docs](https://platform.openai.com/docs/quickstart)
+## Local, with Kokoro
 
-## Configure the Toolkit API
-
-Locate the file `./config/api/.env` and add the following configurations
+The SERMAS compose files run Kokoro in the `speech` profile (NVIDIA GPU): add
+`COMPOSE_PROFILES=speech` to the `.env` next to `docker-compose.yaml`, then:
 
 ```ini
 TTS_SERVICE=openai
-OPENAI_API_KEY='api key'
+TTS_OPENAI_BASEURL=http://172.17.0.1:8880/v1
+TTS_OPENAI_MODEL=kokoro
+TTS_OPENAI_VOICE=af_heart
+# voice per language and gender, `<lang>[-<gender>]=<voice>`
+TTS_OPENAI_VOICES=it-F=if_sara,it-M=im_nicola,en-F=af_heart,en-M=am_adam
 ```
 
-## List of supported models
+## OpenAI
 
-- [TTS-1](https://platform.openai.com/docs/models/tts-1)
-- [TTS-1-HD](https://platform.openai.com/docs/models/tts-1-hd)
-- [gpt-4o-mini-tts](https://platform.openai.com/docs/models/gpt-4o-mini-tts)
+```ini
+TTS_SERVICE=openai
+TTS_OPENAI_API_KEY=...
+TTS_OPENAI_MODEL=tts-1
+TTS_OPENAI_VOICE=alloy
+```
 
-Currently streaming models are not supported.
+An avatar's `tts.model` overrides the voice. Streaming models are not supported.

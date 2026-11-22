@@ -4,27 +4,20 @@ sidebar_position: 0.00002
 
 # Introduction
 
-This section introduce the TTS providers to avatar messages to audio.
+Text-to-speech gives the avatar its voice. `TTS_SERVICE` in the API's configuration
+picks the default provider:
 
-See also [the default configuration](https://github.com/sermas-eu/sermas-api/blob/main/libs/sermas/sermas.defaults.ts) that can be overridden with environment variables.
+- [google](./google.md) (the default)
+- [azure](./azure.md)
+- [openai](./openai.md): any OpenAI-compatible speech API, such as a local Kokoro
 
-If you followed the getting started guide, ensure you have the latest images with `docker compose pull`
+Every option is in [API variables](../../deployment/api.md).
 
-## Providers 
+## Voice per avatar
 
-The Toolkit supports different TTS providers via the `TTS_SERVICE` flag
-
-The list of supported providers follows
-
-- [google](./google)
-- [azure](./azure)
-- [openai](./openai)
-
-Those can be configured in the API `.env` and the used in an application configuration.
-
-## Configuring the avatar settings
-
-Assuming we have an avatar glb model in `avatars/myavatar/config.glb` add or edit the file `avatars/myavatar/config.glb.yaml` as follows
+An avatar can choose its own provider and voice. In the application's repository, next
+to the avatar's model (for example `avatars/myavatar/avatar.glb`), the file
+`avatars/myavatar/avatar.glb.yaml`:
 
 ```yaml
 name: Peppino
@@ -33,10 +26,6 @@ prompt: You are an awesome chef
 tts:
   provider: google
   model: it-IT-Chirp3-HD-Aoede
-```  
+```
 
-## Updating the application
-
-Reimport the app from the CLI `sermas-cli app save /apps/myapp`
-
-Reloading the page at [http://localhost:8080](http://localhost:8080) you can start using the configured model.
+Then save the application again (`sermas-cli app save ./myapp`) and reload the kiosk.

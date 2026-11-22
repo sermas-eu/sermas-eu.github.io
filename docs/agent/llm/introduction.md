@@ -2,71 +2,74 @@
 sidebar_position: 0.00002
 ---
 
-# Introduction
+# LLMs
 
-Follow some guidance to configure different LLM providers from those supported. 
+SERMAS talks to one **OpenAI-compatible** endpoint for chat and for embeddings. That can
+be OpenAI itself, or anything that serves the same API: a gateway such as LiteLLM (which
+in turn fronts Anthropic, Gemini, Mistral, Groq and others), or a model server such as
+vLLM or Ollama.
 
-See also [the default configuration](https://github.com/sermas-eu/sermas-api/blob/main/libs/sermas/sermas.defaults.ts) that can be overridden with environment variables.
+## Configure the API
 
-If you followed the getting started guide, ensure you have the latest images with `docker compose pull`
+In `config/api/.env`:
 
-## Providers and models
+```ini
+# empty means api.openai.com
+OPENAI_BASEURL=http://my-gateway:4000/v1
+OPENAI_API_KEY=...
+# the model used when an application names none
+OPENAI_MODEL=gpt-4o
+# models offered to applications (the kiosk lists them); empty allows all the endpoint serves
+OPENAI_CHAT_MODELS=
+```
 
-The Toolkit supports different LLM providers for inference and embeddings.
+Embeddings for the knowledge base use the same endpoint unless they are set apart:
 
-The list of supported providers follows
+```ini
+OPENAI_EMBEDDINGS_BASEURL=
+OPENAI_EMBEDDINGS_API_KEY=
+OPENAI_EMBEDDINGS_MODEL=text-embedding-3-small
+```
 
-- [antrophic](./antrophic)
-- [gemini](./gemini)
-- [groq](./groq)
-- [huggingface](./huggingface)
-- [mistral](./mistral)
-- [ollama](./ollama)
-- [openai](./openai)
-- [vertexai](./vertexai)
-- [gcp_mistral](./gcp_mistral)
+Each knowledge-base collection records the embeddings model it was built with. After a
+model change the API re-indexes it from the stored documents.
 
-Those can be configured in the API `.env` and the used in an application configuration.
+Reasoning models think before their first word, which delays the avatar's answer.
+`LLM_REASONING_EFFORT=none` turns that off for the dialogue where the model allows it.
 
-A model can be selected following this pattern `provider/model` such as `openai/gpt-4o` or `gemini/gemini-1.5-pro`
+`LLM_TEMPERATURE` and `LLM_TOP_P` (both `0.3`) set the sampling. Every option is in
+[API variables](../../deployment/api.md).
 
-The model selection happens at inference time by tagging a request with a special label.
+## Models per task
 
-Current labels are
-- `chat` chat with the user
-- `tools` identify a tool (or function call) in a list from the context
-- `sentiment` provide sentiment analysis over text
-- `tasks` identify and contextualize structured tasks
-- `intent` identify the user intent from a list of options
-- `translation` translate text between languages
+The API uses the model for several jobs, each with a label:
 
-## Configuring the application settings
+- `chat`: answer the user
+- `tools`: pick a tool (function call) from the context
+- `sentiment`: sentiment analysis of the user's text
+- `tasks`: follow a structured task
+- `intent`: pick the user's intent from a list of options
+- `translation`: translate and rephrase
 
-In `settings.yaml` or `app.yaml` under settings section add or update the following lines, adapting the models to your needs.
+An application can pick a model per label in its settings (`settings.yaml`, or the
+`settings` section of `app.yaml`), as `openai/<model>`:
 
 ```yaml
 llm:
   chat: openai/gpt-4o
-  tools: huggingface/meta-llama/Meta-Llama-3.1-8B-Instruct
-  sentiment: openai/gpt-4o-mini
-  tasks: gemini/gemini-1.5-pro
-# The following are not specified. The Toolkit will use a model from the provider specified in .env as LLM_SERVICE
-#   intent: ...
-#   translation: ...
-```  
+  tools: openai/gpt-4o-mini
+# a label left out uses the platform's OPENAI_MODEL
+```
 
-The pattern to follow is `[provider]/[model]`. The list of available models is visible in the kiosk UI, opening the left menu, under LLM settings.
+The model names are whatever the endpoint serves: with a gateway, its model aliases.
+Leaving `llm` out entirely is the usual choice: the application then follows the
+platform's configuration.
 
-In the above configurations, providers can be mixed to obtain the best experience or precision needed for a specific activities.
-
-**Note** If not specified, the Toolkit will use a model from the specified `LLM_SERVICE`. If not set, the default is `openai`.
-
-**Ensure the default `LLM_SERVICE` is configured or the call to that service will fail!**
+The platform can also set a model per label for every application with
+`LLM_SERVICE_CHAT`, `LLM_SERVICE_TOOLS`, `LLM_SERVICE_SENTIMENT`, `LLM_SERVICE_TASKS`,
+`LLM_SERVICE_INTENT` and `LLM_SERVICE_TRANSLATION`, in the same `openai/<model>` form.
 
 ## Updating the application
 
-Reimport the app from the CLI `sermas-cli app save /apps/myapp`
-
-Reloading the page at [http://localhost:8080](http://localhost:8080) you can start using the configured model.
-
-
+Save the application again from the CLI (`sermas-cli app save ./myapp`) and reload the
+kiosk at [http://localhost:8080](http://localhost:8080).

@@ -4,63 +4,95 @@ sidebar_position: 0.001
 
 # System setup
 
-Let's discover **SERMAS in ~10 minutes**.
+This page runs SERMAS on one machine from the released container images. To work on
+SERMAS itself, see [Developing SERMAS](#developing-sermas) at the end.
 
-## What you'll need
+## What you need
 
-We use containers to deliver the ready-to-use serivces.
+- Linux (Ubuntu or Debian; WSL has been reported to work)
+- [Docker](https://docs.docker.com/engine/install/) with the compose plugin
+- The docker bridge at `172.17.0.1` (the default): the services reach each other
+  through the docker host
+- An OpenAI-compatible LLM endpoint and key: OpenAI itself, or your own gateway or model
+  server (LiteLLM, vLLM, Ollama...). See [LLMs](../agent/llm/introduction.md).
+- For voice, speech-to-text and text-to-speech: an NVIDIA GPU runs both locally
+  (Whisper and Kokoro); otherwise Google or Azure credentials. See [STT](../agent/stt/introduction.md)
+  and [TTS](../agent/tts/introduction.md). Text chat works without them.
 
-Ensure you have installed
-
-- [Docker](https://docs.docker.com/engine/install/)
-- [Docker compose](https://docs.docker.com/compose/install/)
-
-**NOTE** The guide assume a Linux Ubuntu/Debian environment. WSL has also been reported to work.
-
-## Running the Toolkit API
-
-Obtain a copy of the SERMAS Toolkit API deployment files
+## Get the deployment files
 
 ```sh
 git clone https://github.com/sermas-eu/sermas-toolkit-api
 cd sermas-toolkit-api
+cp config/api/.env.example config/api/.env
+cp config/kiosk/.env.example config/kiosk/.env
 ```
 
-To use the Avatar capabilities (such as text to speech, speech to text, embeddings and chatting) we  need to set an [OpenAI Api Key](https://platform.openai.com/api-keys). The toolkit supports also other options (such as Google services and open-source based models) but to ease the process, we will start with this.
+## Configure the LLM
 
+In `config/api/.env` set the endpoint, the key and the model:
 
-Create a copy of `./config/api/.env.example` to `./config/api/.env`
-
-```sh
-cp ./config/api/.env.example ./config/api/.env
+```ini
+# empty means api.openai.com
+OPENAI_BASEURL=
+OPENAI_API_KEY=...
+OPENAI_MODEL=gpt-4o
 ```
 
-Edit `./config/api/.env` and set the variable `OPENAI_API_KEY` with the OpenAI obtained key.
+Embeddings (for the knowledge base) use the same endpoint unless
+`OPENAI_EMBEDDINGS_BASEURL` and `OPENAI_EMBEDDINGS_MODEL` say otherwise. Every option is
+listed in [API variables](../deployment/api.md).
 
-```env
-OPENAI_API_KEY="..."
+Change `AUTH_KEYCLOAK_KIOSK_CLIENT_SECRET` in `config/api/.env` and
+`PRIVATE_AUTH_CLIENT_SECRET` in `config/kiosk/.env` to the same new value.
+
+## Local speech (optional, NVIDIA GPU)
+
+Add `COMPOSE_PROFILES=speech` to a `.env` file next to `docker-compose.yaml`, and
+uncomment the speech block in `config/api/.env`:
+
+```ini
+STT_SERVICE=whisper
+WHISPER_URL=http://172.17.0.1:9100
+TTS_SERVICE=openai
+TTS_OPENAI_BASEURL=http://172.17.0.1:8880/v1
+TTS_OPENAI_MODEL=kokoro
+TTS_OPENAI_VOICE=af_heart
 ```
 
-**NOTE** OpenAI offers a free tier but for frequent usage you may need to setup a billing account. 
+The first start downloads the speech models.
 
-SERMAS supports different LLMs backend. See the documentation in the [LLMs section](../agent/llm/introduction).
-
-### Configuration
-
-A default user with admin privileges (role `platform-admin`) is created by default with username `admin` and password `admin`. Those defaults can be controlled by settings `ADMIN_USER` and `ADMIN_PASSWORD` environment variables.
-
-The system can create additional users at bootstrap from the file `./config/api/user.json`
-
-### Start the system
-
-Start the system with docker compose
+## Start
 
 ```sh
 docker compose up -d
 ```
 
-The command will dowload the docker images and boostrap the services. It may take a while dependending on your connection.
+The first start pulls the images and lets the API create its Keycloak realm; it takes a
+few minutes. Then open:
 
-Once completed, the API and the related services will be available on `http://localhost:8080`
+- the kiosk: [http://localhost:8080](http://localhost:8080)
+- the API documentation: [http://localhost:8080/api/swagger](http://localhost:8080/api/swagger)
 
-As an example, you can try visiting [the kiosk homepage](http://localhost:8080/) or the [API documentation](http://localhost:8080/api/swagger) to see if everything has worked as expected.
+Use `localhost`, not the machine's address: the browser allows the microphone and the
+camera only on a secure origin, and `http://localhost` is one. To serve other machines,
+see [Deployment](../deployment/introduction.md).
+
+## Users
+
+An administrator (role `platform-admin`) is created at start from `ADMIN_USER` and
+`ADMIN_PASSWORD` (`admin` / `admin` by default; change them). More users are created at
+start from `config/api/users.json`. Keycloak's own administrator is
+`ADMIN_SERVICE_ACCOUNT_USERNAME` / `ADMIN_SERVICE_ACCOUNT_PASSWORD`, which must match
+the Keycloak container's bootstrap admin.
+
+Every logged-in user can create applications and manages the ones they own. Next:
+[create an application](./create-application.md).
+
+## Developing SERMAS
+
+[sermas-dev](https://github.com/sermas-eu/sermas-dev) is the development workspace: it
+holds every component as a git submodule, builds the images from source, and runs the
+API and the kiosk from source with hot reload (`task dev:start`). It also carries the
+end-to-end tests and a demo application (`task dev:demo`). Its README describes the
+setup.

@@ -8,6 +8,10 @@ The [SERMAS Toolkit Node Library](https://github.com/sermas-eu/sermas-toolkit-no
 
 The main object exposed by the library is the `SermasApp`, an interface over the RESTful API and MQTT broker client.
 
+It needs Node 24 or later and ships as ESM and CommonJS. A server that only needs app
+tokens (for instance to start a kiosk session) can import the token helpers alone, without
+the app framework: `import { getAvatarToken } from '@sermas/sermas-toolkit-node-sdk/auth'`.
+
 The TypeScript example below shows how to initialize an app object and subscribe to a dialogue event. (It uses the nest.js framework, but the library is not coupled with this framework).
 
 ```javascript

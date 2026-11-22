@@ -8,7 +8,7 @@ This guide explains how to integrate a robotic platform to the SERMAS toolkit.\
 Existing integrations can be found inside the folder `ros_proxy/ros_proxy/integrations`.
 
 ## Add a new integration
-The integration is a python class that inherit from the `IntegrationBaseClass` in `ros_proxy/ros_proxy/integrations/base_class.py`:
+The integration is a python class that inherit from the `IntegrationBaseClass` in [ros_proxy/ros_proxy/integrations/base_class.py](https://github.com/sermas-eu/sermas-ros-proxy/blob/main/ros_proxy/ros_proxy/integrations/base_class.py):
 
 ```
 class IntegrationBaseClass(ABC):
@@ -29,7 +29,7 @@ class NewRobot(IntegrationBaseClass):
 Place the file containing the new implemented class in a folder under `ros_proxy/ros_proxy/integrations`.
 
 ## Load it
-Each integration can be loaded by importing and adding them to the list in the `load_integrations` method, inside the `SermasRosProxy` class (`ros_proxy/ros_proxy/sermas_ros_proxy.py`).
+Each integration can be loaded by importing and adding them to the list in the `load_integrations` method, inside the `SermasRosProxy` class ([ros_proxy/ros_proxy/sermas_ros_proxy.py](https://github.com/sermas-eu/sermas-ros-proxy/blob/main/ros_proxy/ros_proxy/sermas_ros_proxy.py)).
 
 ## Test it
 Compile and run the ROS proxy with:

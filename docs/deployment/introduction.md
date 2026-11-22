@@ -4,42 +4,38 @@ sidebar_position: 0.002
 
 # Introduction
 
-SERMAS deployment is composed of different services. The main reference for the deployment is the [sermas-toolkit-api repository](https://github.com/sermas-eu/sermas-toolkit-api).
-
-It's a docker compose setup with pre-defined defaults to ease the testing of the system on a single machine.
+SERMAS runs as a set of services: the API, the kiosk, Keycloak, an MQTT broker,
+MongoDB, Redis, ChromaDB, an S3-compatible object store, speechbrain and, optionally,
+local speech services. [sermas-toolkit-api](https://github.com/sermas-eu/sermas-toolkit-api)
+runs them on one machine from the released images (see [System setup](../getting-started/system-setup.md)).
 
 ## Internal service communication
-The SERMAS services need to communicate among them. If you use the aforementioned docker compose setup, 
-a custom docker network named `sermas_dev` is created and used by all services, 
-that will therefore be able to reach each others using the default URLs. 
-To expose this setup on a public URL you will only need some minor changes (see below).
 
-The more you depart from the development docker compose setup (for instance deploying the services in 
-different machines or using kubernetes), the more you will need to provide the correct urls to each service 
-(using environment variables), and ensure the connectivity among them. 
+In that setup every service publishes its port on the host, and every reference from
+one service to another goes through the docker host, `172.17.0.1:<port>`. The proxy
+(Caddy, port 8080) is the single entry point: `/api` to the API (3000), `/keycloak` to
+Keycloak, `/mqtt` to the broker's websocket, everything else to the kiosk (3001).
 
-In the most agnostic configuration, you will have a separate (possibly public) host for each service and you will need
-to properly configure every other service that interact with it.
+The browser is the exception: it uses `http://localhost:8080`, because the microphone
+and the camera need a secure origin.
 
-## Exposing the development setup
-Assuming that you have:
-- A server running the default docker compose setup, reachable from the internet on ports 80 and 443
-- A public domain pointing to that server, for example `mysermas.com`
-- A Letsencrypt TLS setup, or TLS/SSL server certificates
+The further you depart from this setup (several machines, Kubernetes), the more URLs you
+set through environment variables, and the more connectivity you ensure between the
+services.
 
-Then you need to:
+## Exposing the setup on a domain
 
-### Configure Caddy proxy
-To let Caddy proxy handle the SSL certificates and the traffic pointed at your domain,
-add the following block at the end of your `Caddyfile`:
+Assuming:
+- the machine is reachable from the internet on ports 80 and 443
+- a domain points to it, for example `mysermas.com`
+
+### Configure the Caddy proxy
+
+Add a site block for the domain to `config/proxy/Caddyfile`; Caddy obtains the TLS
+certificate itself:
+
 ```
-# Public endpoints
-http://mysermas.com, https://mysermas.com {
-
-  log {
-    output stdout
-    level debug
-  }
+mysermas.com {
 
   route /mqtt* {
     uri strip_prefix /mqtt
@@ -55,20 +51,22 @@ http://mysermas.com, https://mysermas.com {
   }
 
   route /api* {
-    reverse_proxy api:3000
+    reverse_proxy 172.17.0.1:3000
   }
-  
+
   route /* {
-    reverse_proxy kiosk:3000
+    reverse_proxy 172.17.0.1:3001
   }
 
 }
 ```
-> NOTE: Depending on your TLS setup, you might need to specify also a [tls directive](https://caddyserver.com/docs/caddyfile/directives/tls). 
 
-### Expose ports 80 and 443
-Add the following lines to the `proxy` service of your `docker-compose.yml` file,
-so that the traffic entering ports 80 and 443 reaches Caddy:
+Do not expose `/keycloak-admin` or `/minio-admin` publicly.
+
+### Expose ports 80 and 443, and keep the certificates
+
+In `docker-compose.yaml`, on the `proxy` service:
+
 ```yaml
   proxy:
     # ...
@@ -76,34 +74,29 @@ so that the traffic entering ports 80 and 443 reaches Caddy:
       - 8080:8080
       - 80:80
       - 443:443
-```
-
-### Persist Proxy Data
-If you are using *Letsencrypt* or another similar services, you need to persist
-the SSL server certificate between container restarts. 
-In order to do so, add the following volume to the `proxy` service of your `docker-compose.yml` file:
-```yaml
-  proxy:
-    # ...
     volumes:
+      # ...
       - ./data/caddy:/data
 ```
 
-### Update URLs
-Add the following lines to the `api` and `kiosk` services:
-```yaml
-  api:
-    # ...
-    environment:
-      - ENV_PATH=/config/.env
-      - CONFIG_BASEPATH=/config
-      - API_URL=https://mysermas.com/api
+### Update the URLs
 
-  kiosk:
-    # ...
-    environment:
-      - PUBLIC_TOOLKIT_URL=https://mysermas.com
+In `config/api/.env`:
+
+```ini
+API_URL=https://mysermas.com
+AUTH_KEYCLOAK_FRONTEND_URL=https://mysermas.com/keycloak
 ```
+
+In `config/kiosk/.env`, the values the browser uses:
+
+```ini
+PUBLIC_TOOLKIT_URL=https://mysermas.com
+PUBLIC_AUTH_URL=https://mysermas.com/keycloak
+```
+
+Keycloak must know its public name too: set `KC_HOSTNAME: https://mysermas.com/keycloak`
+on the `keycloak` service.
 
 ## Advanced deployment configuration
 Follow this section if you deploy the SERMAS services under URLs different from the default ones.
@@ -121,31 +114,40 @@ To serve the kiosk on the network or over a website, we need to add some additio
 
 Follow the configuration needed to serve from an IP in the local network. We will use `sermas.lan` as a placeholder (but could be an IP).
 
-- `PRIVATE_API_BASE_URL=http://sermas.lan:8080/api`
-
-- `PUBLIC_API_BASE_URL=http://sermas.lan:8080/api`
-- `PUBLIC_AUTH_URL=http://sermas.lan:8080/keycloak`
-
-- `PUBLIC_MQTT_BASE_URL=sermas.lan:8080`
 - `PUBLIC_TOOLKIT_URL=http://sermas.lan:8080`
+- `PUBLIC_AUTH_URL=http://sermas.lan:8080/keycloak`
+- `PRIVATE_API_BASE_URL=http://sermas.lan:8080/api` (the kiosk's server side)
 
 **Note** The kiosk on a local network should still run in `localhost` to ensure microphone and camera access. Alternatively, the system should be exposed on the web over https.
 
 
+## Without Keycloak
+
+For a single-instance demo, `AUTH_PROVIDER=local` makes the API issue and verify its own
+tokens: no Keycloak and no user management. The clients and one administrator come from
+the API's configuration, and the signing key lives in memory, so a restart logs everyone
+out. The commented block "Without Keycloak" in `config/api/.env.example` (and its
+counterpart in the kiosk's example) lists the settings. Use Keycloak for anything with
+real users.
+
 ## Securing the setup
 
-Some defaults are used to simplify the development but should be changed in real deployments.
+Some defaults simplify development and must be changed in a real deployment.
 
-### API
+### API (`config/api/.env`)
 
-- `AUTH_KEYCLOAK_REALM` set the keycloack realm (default: sermas-local)
-- `AUTH_KEYCLOAK_CLIENT_ID` set the keycloack client ID used for administrative purposes (default: platform)
-- `AUTH_KEYCLOAK_SECRET` set the keycloack client password used for administrative purposes (default: platform)
-- `ADMIN_SERVICE_ACCOUNT_USERNAME` set the keycloack admin user (default: admin)
-- `ADMIN_SERVICE_ACCOUNT_PASSWORD` set the keycloack admin password (default: admin)
+- `ADMIN_USER`, `ADMIN_PASSWORD`: the platform administrator (default `admin` / `admin`)
+- `ADMIN_SERVICE_ACCOUNT_USERNAME`, `ADMIN_SERVICE_ACCOUNT_PASSWORD`: Keycloak's
+  administrator (default `admin` / `admin`); match `KC_BOOTSTRAP_ADMIN_*` on the
+  `keycloak` service
+- `AUTH_KEYCLOAK_SECRET`: the secret of the `platform` client, which administers the
+  realm (default `platform`)
+- `AUTH_KEYCLOAK_KIOSK_CLIENT_SECRET`: the kiosk's own client, which may only mint app
+  tokens
 
-### KIOSK
+### Kiosk (`config/kiosk/.env`)
 
-- `PRIVATE_AUTH_CLIENT_ID=platform` should match API `AUTH_KEYCLOAK_CLIENT_ID`
-- `PRIVATE_AUTH_CLIENT_SECRET=platform` should match API `AUTH_KEYCLOAK_CLIENT_SECRET` 
-- `PUBLIC_AUTH_REALM` should match API `AUTH_KEYCLOAK_REALM`
+- `PRIVATE_AUTH_CLIENT_ID=kiosk` and `PRIVATE_AUTH_CLIENT_SECRET`: the same secret as
+  `AUTH_KEYCLOAK_KIOSK_CLIENT_SECRET`. Left empty, the kiosk falls back to the
+  `platform` client, a Keycloak administrator: do not do that in production.
+- `PUBLIC_AUTH_REALM`: the API's `AUTH_KEYCLOAK_REALM`

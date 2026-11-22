@@ -12,7 +12,7 @@ Locate the file `./config/api/.env` and add the following configurations
 
 ```ini
 STT_SERVICE=azure
-# Review path based on setup
+# or the service-specific STT_AZURE_KEY / STT_AZURE_REGION, TTS_AZURE_KEY / TTS_AZURE_REGION
 AZURE_KEY=<key>
 AZURE_REGION=<region>
 ```

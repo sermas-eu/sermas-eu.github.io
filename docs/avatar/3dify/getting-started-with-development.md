@@ -6,7 +6,7 @@ sidebar_position: 0.0008
 # Getting Started with Development
 
 ## Prerequisites
-Follow the same instruction as specified in [Run Application Locally](run-application-locally).
+Follow the same instruction as specified in [Run Application Locally](run-application-locally.md).
 
 ## Launch
 
