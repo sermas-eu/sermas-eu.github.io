@@ -11,7 +11,7 @@ do not edit it by hand.
 
 #### AUTH_PROVIDER
 
-keycloak, or local: the API issues its own tokens (single instance, no user management; clients and the admin from env, a signing key in memory) (default: `keycloak`)
+local (default): the API issues its own tokens (single instance, no user management; clients and the admin from env, a signing key kept across restarts); keycloak: a Keycloak realm the API administers (default: `local`)
 
 #### AUTH_LOCAL_CLIENTS
 
@@ -24,6 +24,14 @@ with AUTH_PROVIDER=local, access token lifetime in seconds (12h, as the Keycloak
 #### AUTH_LOCAL_REFRESH_TTL_SEC
 
 with AUTH_PROVIDER=local, refresh token lifetime in seconds (default: `43200`)
+
+#### AUTH_LOCAL_SIGNING_KEY
+
+with AUTH_PROVIDER=local, the token signing key as a PEM private key (newlines may be escaped as \\n). Empty: a key generated once and kept in AUTH_LOCAL_SIGNING_KEY_FILE (default: ``)
+
+#### AUTH_LOCAL_SIGNING_KEY_FILE
+
+with AUTH_PROVIDER=local and no AUTH_LOCAL_SIGNING_KEY, where the generated key is kept so tokens survive a restart. Empty: sermas-auth-local-key.pem in the OS temp directory (default: ``)
 
 #### IMPORT_USER
 
@@ -381,6 +389,10 @@ Enable or disable LLM caching features (default: `1`)
 
 enables speaker verifiaction by comparing audio embeddings (default: `1`)
 
+#### SPEAKER_RESET_AFTER_DROPS
+
+dropped voice turns in a row that reset the session's voice signature; 0 never resets it (default: `2`)
+
 #### STT_MIN_DURATION_MS
 
 voice clips shorter than this are dropped before STT (no-speech) (default: `250`)
@@ -388,6 +400,10 @@ voice clips shorter than this are dropped before STT (no-speech) (default: `250`
 #### STT_MIN_RMS_DBFS
 
 voice clips quieter than this RMS level (dBFS) are dropped before STT (no-speech) (default: `-55`)
+
+#### DIALOGUE_KNOWLEDGE_RESULTS
+
+document chunks (paragraphs) given to the chat for each message (default: `8`)
 
 #### DIALOGUE_NOISY_THRESHOLD
 
@@ -399,7 +415,7 @@ the window, in seconds, in which those dropped turns are counted (default: `60`)
 
 #### DIALOGUE_NOISY_COOLDOWN_SEC
 
-minimum seconds between two keyboard suggestions in a session (default: `120`)
+minimum seconds between two keyboard suggestions in a session; a second one also needs an answered turn in between (default: `120`)
 
 #### MIN_EMBEDDINGS_NUMBER
 

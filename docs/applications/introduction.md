@@ -74,11 +74,17 @@ Provides a background image in the kiosk.
 
 List of documents to import in the RAG pipeline. The Toolkit supports ***only text files***. 
 
-The text files are vectorized following three strategies that can be specified in the `metadata.options.parser` field.
+The text files are split into chunks for retrieval following one of four strategies, set
+in the `metadata.options.parser` field.
 
-- `sentence` (default) chunck the file text by sentences and handle them as documents.
-- `single-line` assume each single line (`\n`) in a text file is a document
-- `double-line` assume each double line (`\n\n`) in a text file is a document
+- `paragraph` (default) one chunk per paragraph (blank-line separated); long paragraphs
+  are cut into groups of sentences, a short one is joined to the next.
+- `sentence` one chunk per sentence.
+- `single-line` each single line (`\n`) in a text file is a chunk.
+- `double-line` each blank-line separated (`\n\n`) block is a chunk, as is.
+
+`DIALOGUE_KNOWLEDGE_RESULTS` in the API configuration sets how many chunks the chat gets
+for each message (default 8).
 
 
 ## Clients

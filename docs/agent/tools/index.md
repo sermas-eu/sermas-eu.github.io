@@ -57,6 +57,8 @@ The field for a tool are as follow
 - `request` configure an HTTP request when a tool trigger, detailed later
 - `url` API url to call on tool match, defaults to unauthenticated POST if no `request`  configuration are provided.
 - `ui` UI content shown in the client when the tool matches, detailed later
+- `label` button text in the welcome menu, detailed later
+- `options` welcome menu options (`list`, `ask`), detailed later
 
 ### Showing UI content (ui)
 
@@ -82,6 +84,44 @@ the content is shown in the session where the tool was triggered.
 ```
 
 The agent still answers as usual; add `skipResponse: true` to show the content only.
+
+When the visitor asks for it in conversation, the content never replaces the answer: the
+avatar answers the question, then says one short sentence about what is now on the
+screen (for a link, it points at the QR code the kiosk shows). A tool just shown is not
+matched again unless the visitor asks for it again.
+
+A tool that shows a link is matched only when the visitor explicitly asks for a website,
+a link or the documentation; a request to explain something is answered in words. Write
+a link tool's `description` for explicit requests only ("The user asks for the project
+website or a link to it"): a broad one ("more about the project") turns questions into
+links.
+
+### Welcome menu (label, options)
+
+At the start of a session the avatar shows a menu with one button per application tool
+and task. A tool's `label` is the button text, translated to the session language but not
+rephrased; without a `label`, the LLM rephrases the tool's `description` into one,
+differently at each session.
+
+- `options.list: false` keeps the tool out of the menu; it stays usable from the
+  conversation (tasks take the same option).
+- `options.ask: true` makes it a **question button**: its label, as shown, is sent as the
+  visitor's message and the avatar answers it from the application's documents. Such a
+  tool is not offered to the chat as a tool.
+
+```yaml
+- name: who-funds-it
+  description: Who funds the project
+  label: Who funds SERMAS?
+  options:
+    ask: true
+- name: internal-handoff
+  description: The user asks to talk to a person
+  options:
+    list: false
+```
+
+A button can be clicked once; to choose again, the visitor asks by voice or by typing.
 
 ### Tools Parameters (schema)
 
