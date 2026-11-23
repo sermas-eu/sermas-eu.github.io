@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.6.1">
 <title data-rh="true">Introduction | SERMAS</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://sermas-eu.github.io/img/sermas-social-card.jpg"><meta data-rh="true" name="twitter:image" content="https://sermas-eu.github.io/img/sermas-social-card.jpg"><meta data-rh="true" property="og:url" content="https://sermas-eu.github.io/docs/applications/introduction"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Introduction | SERMAS"><meta data-rh="true" name="description" content="An application (or app) wraps together the configuration for different components available in the SERMAS Toolkit."><meta data-rh="true" property="og:description" content="An application (or app) wraps together the configuration for different components available in the SERMAS Toolkit."><link data-rh="true" rel="icon" href="/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://sermas-eu.github.io/docs/applications/introduction"><link data-rh="true" rel="alternate" href="https://sermas-eu.github.io/docs/applications/introduction" hreflang="en"><link data-rh="true" rel="alternate" href="https://sermas-eu.github.io/docs/applications/introduction" hreflang="x-default"><link rel="stylesheet" href="/assets/css/styles.0d4ce184.css">
-<script src="/assets/js/runtime~main.f0a7cdd6.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.35d4d28c.js" defer="defer"></script>
 <script src="/assets/js/main.ef83387d.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
@@ -50,12 +50,17 @@
 </ul>
 <h3 class="anchor anchorWithStickyNavbar_LWe7" id="documents">Documents<a href="#documents" class="hash-link" aria-label="Direct link to Documents" title="Direct link to Documents">​</a></h3>
 <p>List of documents to import in the RAG pipeline. The Toolkit supports <em><strong>only text files</strong></em>.</p>
-<p>The text files are vectorized following three strategies that can be specified in the <code>metadata.options.parser</code> field.</p>
+<p>The text files are split into chunks for retrieval following one of four strategies, set
+in the <code>metadata.options.parser</code> field.</p>
 <ul>
-<li><code>sentence</code> (default) chunck the file text by sentences and handle them as documents.</li>
-<li><code>single-line</code> assume each single line (<code>\n</code>) in a text file is a document</li>
-<li><code>double-line</code> assume each double line (<code>\n\n</code>) in a text file is a document</li>
+<li><code>paragraph</code> (default) one chunk per paragraph (blank-line separated); long paragraphs
+are cut into groups of sentences, a short one is joined to the next.</li>
+<li><code>sentence</code> one chunk per sentence.</li>
+<li><code>single-line</code> each single line (<code>\n</code>) in a text file is a chunk.</li>
+<li><code>double-line</code> each blank-line separated (<code>\n\n</code>) block is a chunk, as is.</li>
 </ul>
+<p><code>DIALOGUE_KNOWLEDGE_RESULTS</code> in the API configuration sets how many chunks the chat gets
+for each message (default 8).</p>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="clients">Clients<a href="#clients" class="hash-link" aria-label="Direct link to Clients" title="Direct link to Clients">​</a></h2>
 <p>Clients allow third-party access to the API. Each client defines a <code>clientId</code> and <code>secret</code> used to obtain a temporary JWT token.</p>
 <p>The <code>permissions</code> defines the list of <code>&lt;resource&gt;.&lt;scope&gt;</code> that client is allowed to access.</p>

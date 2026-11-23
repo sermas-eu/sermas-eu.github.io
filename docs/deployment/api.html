@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.6.1">
 <title data-rh="true">API variables | SERMAS</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://sermas-eu.github.io/img/sermas-social-card.jpg"><meta data-rh="true" name="twitter:image" content="https://sermas-eu.github.io/img/sermas-social-card.jpg"><meta data-rh="true" property="og:url" content="https://sermas-eu.github.io/docs/deployment/api"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="API variables | SERMAS"><meta data-rh="true" name="description" content="The API reads its configuration from environment variables. This page is generated"><meta data-rh="true" property="og:description" content="The API reads its configuration from environment variables. This page is generated"><link data-rh="true" rel="icon" href="/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://sermas-eu.github.io/docs/deployment/api"><link data-rh="true" rel="alternate" href="https://sermas-eu.github.io/docs/deployment/api" hreflang="en"><link data-rh="true" rel="alternate" href="https://sermas-eu.github.io/docs/deployment/api" hreflang="x-default"><link rel="stylesheet" href="/assets/css/styles.0d4ce184.css">
-<script src="/assets/js/runtime~main.f0a7cdd6.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.35d4d28c.js" defer="defer"></script>
 <script src="/assets/js/main.ef83387d.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
@@ -14,13 +14,17 @@ from <a href="https://github.com/sermas-eu/sermas-api/blob/main/libs/sermas/serm
 in sermas-api by <code>scripts/api-env.mjs</code>;
 do not edit it by hand.</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="auth_provider">AUTH_PROVIDER<a href="#auth_provider" class="hash-link" aria-label="Direct link to AUTH_PROVIDER" title="Direct link to AUTH_PROVIDER">​</a></h4>
-<p>keycloak, or local: the API issues its own tokens (single instance, no user management; clients and the admin from env, a signing key in memory) (default: <code>keycloak</code>)</p>
+<p>local (default): the API issues its own tokens (single instance, no user management; clients and the admin from env, a signing key kept across restarts); keycloak: a Keycloak realm the API administers (default: <code>local</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="auth_local_clients">AUTH_LOCAL_CLIENTS<a href="#auth_local_clients" class="hash-link" aria-label="Direct link to AUTH_LOCAL_CLIENTS" title="Direct link to AUTH_LOCAL_CLIENTS">​</a></h4>
 <p>with AUTH_PROVIDER=local, extra service clients as name<!-- -->:secret<!-- -->, comma separated (system clients if listed in AUTH_KEYCLOAK_SYSTEM_CLIENT_ID) (default: ``)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="auth_local_token_ttl_sec">AUTH_LOCAL_TOKEN_TTL_SEC<a href="#auth_local_token_ttl_sec" class="hash-link" aria-label="Direct link to AUTH_LOCAL_TOKEN_TTL_SEC" title="Direct link to AUTH_LOCAL_TOKEN_TTL_SEC">​</a></h4>
 <p>with AUTH_PROVIDER=local, access token lifetime in seconds (12h, as the Keycloak realm: the kiosk does not refresh its app token) (default: <code>43200</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="auth_local_refresh_ttl_sec">AUTH_LOCAL_REFRESH_TTL_SEC<a href="#auth_local_refresh_ttl_sec" class="hash-link" aria-label="Direct link to AUTH_LOCAL_REFRESH_TTL_SEC" title="Direct link to AUTH_LOCAL_REFRESH_TTL_SEC">​</a></h4>
 <p>with AUTH_PROVIDER=local, refresh token lifetime in seconds (default: <code>43200</code>)</p>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="auth_local_signing_key">AUTH_LOCAL_SIGNING_KEY<a href="#auth_local_signing_key" class="hash-link" aria-label="Direct link to AUTH_LOCAL_SIGNING_KEY" title="Direct link to AUTH_LOCAL_SIGNING_KEY">​</a></h4>
+<p>with AUTH_PROVIDER=local, the token signing key as a PEM private key (newlines may be escaped as \n). Empty: a key generated once and kept in AUTH_LOCAL_SIGNING_KEY_FILE (default: ``)</p>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="auth_local_signing_key_file">AUTH_LOCAL_SIGNING_KEY_FILE<a href="#auth_local_signing_key_file" class="hash-link" aria-label="Direct link to AUTH_LOCAL_SIGNING_KEY_FILE" title="Direct link to AUTH_LOCAL_SIGNING_KEY_FILE">​</a></h4>
+<p>with AUTH_PROVIDER=local and no AUTH_LOCAL_SIGNING_KEY, where the generated key is kept so tokens survive a restart. Empty: sermas-auth-local-key.pem in the OS temp directory (default: ``)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="import_user">IMPORT_USER<a href="#import_user" class="hash-link" aria-label="Direct link to IMPORT_USER" title="Direct link to IMPORT_USER">​</a></h4>
 <p>default user used when importing apps (default: <code>admin</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="api_url">API_URL<a href="#api_url" class="hash-link" aria-label="Direct link to API_URL" title="Direct link to API_URL">​</a></h4>
@@ -79,7 +83,7 @@ do not edit it by hand.</p>
 <p>Minio Secret key (default: <code>minioadmin</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="repository_bucket">REPOSITORY_BUCKET<a href="#repository_bucket" class="hash-link" aria-label="Direct link to REPOSITORY_BUCKET" title="Direct link to REPOSITORY_BUCKET">​</a></h4>
 <p>Minio bucket (default: <code>sermas-repository</code>)</p>
-<h4 class="anchor anchorWithStickyNavbar_LWe7" id="repository_bucket_region">REPOSITORY_BUCKET_REGION<a href="#repository_bucket_region" class="hash-link" aria-label="Direct link to REPOSITORY_BUCKET_REGION" title="Direct link to REPOSITORY_BUCKET_REGION">​</a></h4>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="repository_bucket_region">REPOSITORY_BUCKET_REGION<a href="#repository_bucket_region" class="hash-link" aria-label="Direct link to REPOSITORY_BUCKET_REGION" title="Direct link to REPOSITORY_BUCKET_REGION"> ​</a></h4>
 <p>Minio region (default: ``)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="speechbrain_url">SPEECHBRAIN_URL<a href="#speechbrain_url" class="hash-link" aria-label="Direct link to SPEECHBRAIN_URL" title="Direct link to SPEECHBRAIN_URL">​</a></h4>
 <p>Url to the speechbrain service (for audio detection) (default: <code>&#x27;http:</code>)</p>
@@ -199,16 +203,20 @@ do not edit it by hand.</p>
 <p>Enable or disable LLM caching features (default: <code>1</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="speaker_verification">SPEAKER_VERIFICATION<a href="#speaker_verification" class="hash-link" aria-label="Direct link to SPEAKER_VERIFICATION" title="Direct link to SPEAKER_VERIFICATION">​</a></h4>
 <p>enables speaker verifiaction by comparing audio embeddings (default: <code>1</code>)</p>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="speaker_reset_after_drops">SPEAKER_RESET_AFTER_DROPS<a href="#speaker_reset_after_drops" class="hash-link" aria-label="Direct link to SPEAKER_RESET_AFTER_DROPS" title="Direct link to SPEAKER_RESET_AFTER_DROPS">​</a></h4>
+<p>dropped voice turns in a row that reset the session&#x27;s voice signature; 0 never resets it (default: <code>2</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="stt_min_duration_ms">STT_MIN_DURATION_MS<a href="#stt_min_duration_ms" class="hash-link" aria-label="Direct link to STT_MIN_DURATION_MS" title="Direct link to STT_MIN_DURATION_MS">​</a></h4>
 <p>voice clips shorter than this are dropped before STT (no-speech) (default: <code>250</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="stt_min_rms_dbfs">STT_MIN_RMS_DBFS<a href="#stt_min_rms_dbfs" class="hash-link" aria-label="Direct link to STT_MIN_RMS_DBFS" title="Direct link to STT_MIN_RMS_DBFS">​</a></h4>
 <p>voice clips quieter than this RMS level (dBFS) are dropped before STT (no-speech) (default: <code>-55</code>)</p>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="dialogue_knowledge_results">DIALOGUE_KNOWLEDGE_RESULTS<a href="#dialogue_knowledge_results" class="hash-link" aria-label="Direct link to DIALOGUE_KNOWLEDGE_RESULTS" title="Direct link to DIALOGUE_KNOWLEDGE_RESULTS">​</a></h4>
+<p>document chunks (paragraphs) given to the chat for each message (default: <code>8</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="dialogue_noisy_threshold">DIALOGUE_NOISY_THRESHOLD<a href="#dialogue_noisy_threshold" class="hash-link" aria-label="Direct link to DIALOGUE_NOISY_THRESHOLD" title="Direct link to DIALOGUE_NOISY_THRESHOLD">​</a></h4>
 <p>dropped voice turns in a row that make the avatar suggest the keyboard; 0 disables it (default: <code>3</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="dialogue_noisy_window_sec">DIALOGUE_NOISY_WINDOW_SEC<a href="#dialogue_noisy_window_sec" class="hash-link" aria-label="Direct link to DIALOGUE_NOISY_WINDOW_SEC" title="Direct link to DIALOGUE_NOISY_WINDOW_SEC">​</a></h4>
 <p>the window, in seconds, in which those dropped turns are counted (default: <code>60</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="dialogue_noisy_cooldown_sec">DIALOGUE_NOISY_COOLDOWN_SEC<a href="#dialogue_noisy_cooldown_sec" class="hash-link" aria-label="Direct link to DIALOGUE_NOISY_COOLDOWN_SEC" title="Direct link to DIALOGUE_NOISY_COOLDOWN_SEC">​</a></h4>
-<p>minimum seconds between two keyboard suggestions in a session (default: <code>120</code>)</p>
+<p>minimum seconds between two keyboard suggestions in a session; a second one also needs an answered turn in between (default: <code>120</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="min_embeddings_number">MIN_EMBEDDINGS_NUMBER<a href="#min_embeddings_number" class="hash-link" aria-label="Direct link to MIN_EMBEDDINGS_NUMBER" title="Direct link to MIN_EMBEDDINGS_NUMBER">​</a></h4>
 <p>set the minimum number of audio samples to use for creating speaker embedding (default: <code>3</code>)</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="speech_similarity_threshold">SPEECH_SIMILARITY_THRESHOLD<a href="#speech_similarity_threshold" class="hash-link" aria-label="Direct link to SPEECH_SIMILARITY_THRESHOLD" title="Direct link to SPEECH_SIMILARITY_THRESHOLD">​</a></h4>
