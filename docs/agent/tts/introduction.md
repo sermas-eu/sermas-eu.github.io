@@ -10,6 +10,7 @@ picks the default provider:
 - [google](./google.md) (the default)
 - [azure](./azure.md)
 - [openai](./openai.md): any OpenAI-compatible speech API, such as a local Kokoro
+- [http](./http.md): a speech service with a small HTTP API (`/v1/synthesize`)
 
 Every option is in [API variables](../../deployment/api.md).
 

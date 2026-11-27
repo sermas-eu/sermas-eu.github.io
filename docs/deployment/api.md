@@ -207,11 +207,15 @@ Provider name to translate messages (default: `openai`)
 
 #### STT_SERVICE
 
-Service for Speech to Text: google, azure or whisper. Each needs its own setup. (default: `whisper`)
+Service for Speech to Text: google, azure, whisper or http. Each needs its own setup. (default: `whisper`)
 
 #### WHISPER_URL
 
 URL of a whisper ASR web service, used when STT_SERVICE=whisper (default: ``)
+
+#### STT_HTTP_URL
+
+Base URL of a generic HTTP speech service (POST /v1/transcribe), used when STT_SERVICE=http (default: ``)
 
 #### STT_GOOGLE_IMPROVED_RECOGNITION
 
@@ -227,7 +231,7 @@ Azure region (default: ``)
 
 #### TTS_SERVICE
 
-Service for Text to Speech: google, azure or openai (any OpenAI-compatible /v1/audio/speech, such as a local Kokoro). An avatar may override it. (default: `google`)
+Service for Text to Speech: google, azure, openai (any OpenAI-compatible /v1/audio/speech, such as a local Kokoro) or http (a generic HTTP speech service). An avatar may override it. (default: `google`)
 
 #### GOOGLE_TTS_MODEL_TYPE
 
@@ -252,6 +256,22 @@ Default voice (default: `alloy`)
 #### TTS_OPENAI_VOICES
 
 Voices per language and gender, as `<lang>[-<gender>]=<voice>` separated by commas (it-F=if_sara,it-M=im_nicola,en=af_heart). An avatar's tts.model overrides them (default: ``)
+
+#### TTS_HTTP_URL
+
+Base URL of a generic HTTP speech service (POST /v1/synthesize, answering WAV), used when TTS_SERVICE=http (default: ``)
+
+#### TTS_HTTP_LANGUAGES
+
+Languages the TTS_HTTP_URL service speaks, comma-separated two-letter codes. Any other language fails (default: `it,en`)
+
+#### TTS_HTTP_VOICE
+
+Default voice id; empty means the service default (default: ``)
+
+#### TTS_HTTP_VOICES
+
+Voices per language and gender, as for TTS_OPENAI_VOICES. An avatar's tts.model overrides them (default: ``)
 
 #### TTS_AZURE_KEY
 

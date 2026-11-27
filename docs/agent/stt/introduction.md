@@ -10,6 +10,7 @@ configuration picks the provider:
 - [whisper](./whisper.md) (the default): a Whisper web service you run, local and free
 - [google](./google.md)
 - [azure](./azure.md)
+- [http](./http.md): a speech service with a small HTTP API (`/v1/transcribe`)
 
 Each provider needs its own setup, on its page. Every option is in
 [API variables](../../deployment/api.md).
